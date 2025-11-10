@@ -216,7 +216,11 @@ if not CSV_PATH.exists():
     st.error(f"CSV not found at {CSV_PATH}")
     st.stop()
 
-df = pd.read_csv(CSV_PATH, low_memory=False)
+try:
+    df = pd.read_csv(CSV_PATH, low_memory=False)
+except Exception as e:
+    st.error(f"Failed to load dataset: {e}")
+    st.stop()
 
 # Basic governance columns check
 required_cols = ["v012", "v511", "v106", "v190", "v025", "v024", "v005", "v021"]
@@ -325,7 +329,7 @@ with summary_tab:
             )
             .properties(height=280)
         )
-        st.altair_chart(chart, width="stretch")
+        st.altair_chart(chart, use_container_width=True)
 
     if "risk_band" in dfv.columns:
         st.markdown("<h4 class='cm-section-title'>Band shares by region</h4>", unsafe_allow_html=True)
@@ -334,7 +338,7 @@ with summary_tab:
             .div(dfv.groupby("v024")["w"].sum(), axis=0)
             .reindex(columns=["High", "Medium", "Low"]).fillna(0.0)
         )
-        st.dataframe((by_region * 100).round(2), width="stretch")
+        st.dataframe((by_region * 100).round(2), use_container_width=True)
     else:
         st.info("Risk band outputs appear after saving model artifacts.")
 
@@ -356,12 +360,12 @@ with evaluation_tab:
             index=["Actual 0", "Actual 1"],
             columns=["Pred 0", "Pred 1"],
         )
-        st.dataframe(cm, width="stretch")
+        st.dataframe(cm, use_container_width=True)
 
         or_df = extract_logistic_odds(model)
         with st.expander("Top logistic coefficients (odds ratios)"):
             if or_df is not None:
-                st.dataframe(or_df.rename(columns={"coef": "Coef", "odds_ratio": "OR"}), width="stretch")
+                st.dataframe(or_df.rename(columns={"coef": "Coef", "odds_ratio": "OR"}), use_container_width=True)
                 st.caption("OR > 1 increases risk; OR < 1 decreases risk. Features are one-hot for categorical variables.")
             else:
                 st.caption("Coefficients unavailable (model not logistic baseline with accessible coefficients).")
@@ -446,7 +450,7 @@ with whatif_tab:
         hist = st.session_state.get("history", [])
         if hist:
             hdf = pd.DataFrame(hist)
-            st.dataframe(hdf, width="stretch", height=250)
+            st.dataframe(hdf, use_container_width=True, height=250)
             export_cols = st.columns(2)
             if dataframe_to_csv_bytes is not None:
                 with export_cols[0]:
@@ -506,7 +510,7 @@ with figures_tab:
                 cols = st.columns(len(row))
                 for col, p in zip(cols, row):
                     with col:
-                        st.image(str(p), caption=p.name, width="stretch")
+                        st.image(str(p), caption=p.name, use_container_width=True)
         else:
             st.caption("No figures saved yet.")
     else:
