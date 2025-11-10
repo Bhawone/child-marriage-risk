@@ -1,0 +1,6 @@
+{
+  "generated_at": "2025-11-06T06:28:29.566826Z",
+  "seed": 42,
+  "model": "Calibrated Logistic Regression",
+  "notes": "Thresholds in config/thresholds.json; training unweighted; weights used for prevalence/calibration"
+}

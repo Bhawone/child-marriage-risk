@@ -1,0 +1,50 @@
+1. Create Python virtual environment (once per machine)
+-------------------------------------------------------
+python -m venv .venv
+
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+
+# macOS / Linux
+source .venv/bin/activate
+
+
+2. Install project dependencies
+--------------------------------
+pip install -r requirements.txt
+# or, if requirements.txt is unavailable, use:
+# pip install -U pandas numpy scikit-learn matplotlib joblib streamlit xgboost shap
+
+
+3. Refresh artifacts (optional)
+--------------------------------
+# Inside Jupyter/Colab run the notebook `notebooks/child_marriage_prediction.ipynb`
+# It will regenerate the contents of `artifacts/` and plots in `artifacts/figures/`.
+# After the notebook finishes, copy/download these files locally:
+#   artifacts/model.joblib
+#   artifacts/preprocess.pkl
+#   artifacts/report.csv
+#   artifacts/model_selection_summary.csv
+#   artifacts/threshold_metrics.csv
+#   artifacts/slice_metrics_*.csv
+#   artifacts/figures/*.png
+#   config/thresholds.json
+
+
+4. Launch the Streamlit prototype
+----------------------------------
+streamlit run app/streamlit_app.py
+
+# Streamlit prints a local URL (usually http://localhost:8501). Open it in your browser.
+
+
+5. Updating risk thresholds without retraining
+----------------------------------------------
+# Edit `config/thresholds.json` to adjust band definitions, then rerun the app or reload the page.
+
+
+6. Troubleshooting tips
+------------------------
+- If Streamlit cannot find artifacts, confirm `artifacts/` and `config/thresholds.json` sit at the repo root.
+- When running on a fresh machine, ensure the notebook has been executed at least once so `model.joblib` exists.
+- For GPU-enabled notebooks, rerun the notebook to regenerate artifacts after any dependency upgrades.

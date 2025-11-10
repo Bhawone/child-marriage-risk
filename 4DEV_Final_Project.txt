@@ -1,0 +1,126 @@
+Predicting Marriage Before Age 18 in the Philippines: An Interpretable Machine Learning Study
+Bharon Christopher P. Candelaria
+Computer Studies and Engineering
+Jose Rizal University
+Mandaluyong City, Philippines
+bharonchristopher.candelaria@my.jru.eduIvan James C. Hernandez
+Computer Studies and Engineering
+Jose Rizal University
+Mandaluyong City, Philippines
+ivan james.hernandez@my.jru.eduJustin Clark A. Posadas
+Computer Studies and Engineering
+Jose Rizal University
+Mandaluyong City, Philippines
+justinclark.posadas@my.jru.eduEmjhay Theresa B. Tumulak
+Computer Studies and Engineering
+Jose Rizal University
+Mandaluyong City, Philippines
+emjhaytheresa.tumulak@my.jru.edu
+
+   Abstract-.
+   Keywords- Diabetes)
+I. INTRODUCITON
+   Child marriage is a population-health and human-development issue that is directly associated with early school dropout, high maternal and neonatal risks, intimate partner violence and intergenerational economic losses. Systematic reviews are scaling links of marriage before 18, to worse fertility and maternal health outcomes, poorer use of reproductive health services, and to poorer mental and social outcomes, and macroeconomic analyses estimate enormous productivity and public-expenditure costs that accumulate over time [1], [2]. As these harms continue to persist, and are concentrated in lower-income households and rural areas, prevention ranks as a health as well as socio-economic priority [1], [2].
+   The United Nations established 17 interrelated Sustainable Development Goals (SDGs), or Global Goals, as a universal call to action promoting environmental sustainability to solve global challenges such as poverty, environmental degradation, gender equality, and inequality, in turn achieving a better world by the year 2030 [3].
+
+Figure 1. Sustainable Development Goals 17
+   In the 2030 Agenda, SDG 5 Target 5.3 specifically asks for the end of child, early and forced marriage recognising these as being a cross-cutting obstacle to gender equality, education and health. UN guidance highlights the importance of timely disaggregated evidence to monitor progress and target interventions in the areas where the practice is deeply rooted, whereas UNICEF's country profiles offer a more standardised and comparable prevalence estimate and inequality breakdown for use as a benchmark for acceleration towards 2030 [4], [5]. These frameworks support the international monitoring of safe performance: national application of evidence-based monitoring systems line up policy to gaps between practice and outcomes [4], [5].
+   This paper deals with the case of the Philippines, where the Republic Act no. 11596 and its Implementing Rules and Regulations forbid marriage under the age of 18, yet we observe in nationally representative statistics still non-trivial proportions of women married below 18 years of age and large inequalities by education, wealth, and residence [6], [67, [8], [9]. Using access-controlled microdata from the 2022 National Demographic and Health Survey (NDHS), we create a supervised learning problem to predict whether or not a woman between 18-24 was married before 18 years of age, by deriving the binary outcome from the DHS variable "age at first marriage/union" V511; we select interpretable predictors of the outcome, which represent structure drivers, such as education; household wealth quintile; urban-rural residence; region; and current age [7], [8], [9]. Framing the problem at ages 18-24 minimizes the problem of right-censoring compared to younger adolescents and facilitates reporting driven by equity [7], [9].
+   Methodologically, this is population health analytics on the basis of using DHS microdata (standardized files) and a complex methods of using surveys. The NDHS provides a documented sampling frame, weights, cluster and stratum for estimating purposes, design-consistent estimation and subgroup analysis, and Guide to DHS Statistics provides a definition of the indicator construction and recode system (including V511) for ensuring replicability in the feature engineering and with respect to definitions [7], [8], [10], [11]. The World Bank Microdata Library and DHS documentation provides questionnaires, region coding and variable dictionaries required to map the question text to recode variables and interpret the differences by region and urban-rural status [7], [10], [11]. Such are the foundations provided for principled weighting for prevalence and calibration checks, special treatment of skip patterns and special codes, and reporting of results according to the national statistical standards [7], [10], [11].
+   The researchers present an interpretable predictive pipeline, which estimates the probability of marriage before the age 18 for women ages 18-24, and transforms calibrated probabilities into program-relevant risk bands. We begin with a regularized logistic regression baseline, perform a comparison with gradient boosting with respect to discrimination (AUC & PR-AUC) and calibration (Brier score & reliability plots) and within subgroups by region and wealth together with survey weights for prevalence and calibration reporting [7], [10]. Taking inspiration from prior applications of machine learning to DHS-type problems (predicting child marriage in India, predicting change in prevalence based on weather and economic covariates, forecasting change in anaemia, unintended pregnancy, pregnancy termination) [12]-[16], we predict the count change in prevalence coupled with explainability via coefficients or SHAPs. Policy-relevant outputs are then mapped to evidence-based levers identified through multi-country analyses and program reviews (Retaining girls in school, targeted social protection and livelihoods, youth friendly sexual and reproductive health services, engagement with communities of practice in keeping with RA 11596) for model outputs for rights-respecting actions [2], [5], [7], [17].
+II. METHODOLOGY
+A. Introduction of the Dataset and its source
+   The selected dataset for this study is the "Readmission of diabetic patient, a case study" dataset, which is hosted on Kaggle (Kaggle, Readmission of diabetic patient, a case study, https://www.kaggle.com/datasets/alirajaiebaharudin/diabetic-dataset-miniproject) [6]. The dataset utilized in this study is known as, "Readmission of Diabetic Patient: A Case Study (Diabetes 130-US Hospitals, 1999-2008), and it is made available publicly through Kaggle. The data was collected from several hospital encounter records from several hospitals located within the U.S., and it is a timeframe of ten years from 1999 to 2008. 
+B. Data Exploration
+   The dataset utilized in this study is known as, "Readmission of Diabetic Patient: A Case Study (Diabetes 130-US Hospitals, 1999-2008), and it is made available publicly through Kaggle. The data was collected from several hospital encounter records from several hospitals located within the U.S., and it is a timeframe of ten years from 1999 to 2008. The dataset is significant data because, readmissions to hospitals, especially within thirty days, are a widely developed measure of the quality of healthcare. By analyzing the data, it is possible for researchers to identify the data patterns and some risk factors related to frequent hospital readmissions. Using the findings, the researchers may identify opportunities to improved discharge planning, improve patient education, and ultimately reduce unnecessary readmission, and create better patient outcomes, and better health service delivery.
+   Key variables are demographic characteristics like age, gender, and ethnicity; admission-related variables like type of admission, discharge disposition, and length of hospital stay; laboratory and clinical characteristics like glucose and A1C (serum) levels; medication variables for up to 18 individual diabetes medications and five combination medications; and the most important outcome variable, readmitted, indicating whether the patient returned in 30 days, after 30 days, or not at all. The dataset is in CSV file format and unprocessed, with fields representing unknown values (e.g., "?"). After cleaning, encoding, and addressing class imbalance, advanced statistical or predictive analyses can be conducted.
+   The dataset contains 101,766 records and 50 variables. No missing values are present in the core identifier (e.g., UCINumber) or medication columns, but there are sometimes place holder values in categorical variables denoting that it is unknown (e.g., race). The race variable consists largely of Caucasians (76,099) and African Americans (19,210), followed by a few cases of Hispanic (2,037) and Other (1,506) but leaving 2,273 missing values as Unknown. The gender variable is nearly balanced with Female (54,708) slightly more than Male (47,055) and 3 as Unknown/Invalid. The age variable is coded in intervals, and the largest groups consist of patients aged 70 -80 (26,068) and 60 - 70 (22,483).
+
+   The list below contains all important features in the dataset, description, and possible values: 
+
+The following are the main factors and their justifications:
+column namedescriptionencounter_idUnique identifier for the hospital encounter/visit (row key).patient_nbrUnique identifier for the patient (links multiple encounters for the same person).racePatient's race category: includes values such as Caucasian, African American, Hispanic, Asian, Other, and often Unknown when not recorded.genderPatient sex recorded at encounter (e.g., Male, Female; a small number may be Unknown/Invalid in raw data).ageAge in 10-year bands (e.g., [0-10), [10-20), ..., [90-100)).weightPatient weight (often missing/unknown in this dataset; when present it may appear as binned ranges).admission_type_idNumeric code for type of admission (e.g., emergency, urgent, elective), mapped via IDs_mapping.csv.discharge_disposition_idNumeric code for where/what happened at discharge (e.g., home, transfer, skilled nursing, expired), mapped via IDs_mapping.csv.admission_source_idNumeric code for source of admission (e.g., physician referral, transfer, ER), mapped via IDs_mapping.csv.time_in_hospitalLength of stay in days for the encounter.payer_codePrimary payer/insurer category (e.g., Medicare, Medicaid, Private, Self-pay; often unknown).medical_specialtySpecialty of the attending provider/service (e.g., InternalMedicine, Family/GeneralPractice, Cardiology; often unknown).num_lab_proceduresNumber of laboratory tests performed during the encounter.num_proceduresNumber of non-lab procedures during the encounter.num_medicationsCount of distinct medications administered or prescribed during the encounter.number_outpatientNumber of outpatient visits in the year prior to this admission.number_emergencyNumber of emergency visits in the year prior to this admission.number_inpatientNumber of inpatient admissions in the year prior to this admission.diag_1Primary diagnosis code (ICD-9/clinical category as recorded).diag_2Secondary diagnosis code.diag_3Tertiary diagnosis code.number_diagnosesCount of distinct diagnosis entries recorded for the encounter.max_glu_serumSerum glucose category during the stay: "None" (not measured), "Norm" (normal), ">200", or ">300".a1cresultA1C result category: "None" (not measured), "Norm" (normal), ">7", or ">8".metforminStatus of metformin during the encounter: "No", "Steady", "Up", "Down".repaglinideStatus of repaglinide: "No", "Steady", "Up", "Down".nateglinideStatus of nateglinide: "No", "Steady", "Up", "Down".chlorpropamideStatus of chlorpropamide: "No", "Steady", "Up", "Down".glimepirideStatus of glimepiride: "No", "Steady", "Up", "Down".acetohexamideStatus of acetohexamide: "No", "Steady", "Up", "Down" (rare).glipizideStatus of glipizide: "No", "Steady", "Up", "Down".glyburideStatus of glyburide: "No", "Steady", "Up", "Down".tolbutamideStatus of tolbutamide: "No", "Steady", "Up", "Down" (rare).pioglitazoneStatus of pioglitazone: "No", "Steady", "Up", "Down".rosiglitazoneStatus of rosiglitazone: "No", "Steady", "Up", "Down".acarboseStatus of acarbose: "No", "Steady", "Up", "Down".miglitolStatus of miglitol: "No", "Steady", "Up", "Down".troglitazoneStatus of troglitazone: "No", "Steady", "Up", "Down" (legacy/rare in this period).tolazamideStatus of tolazamide: "No", "Steady", "Up", "Down" (rare).examidePlaceholder medication column present in the schema; values typically "No" (no administration).citogliptonPlaceholder medication column present in the schema; values typically "No" (no administration).insulinStatus of insulin during the encounter: "No", "Steady", "Up", "Down".glyburide_metforminCombination therapy flag/status for glyburide-metformin: "No", "Steady", "Up", "Down".glipizide_metforminCombination therapy flag/status for glipizide-metformin: "No", "Steady", "Up", "Down".metformin_rosiglitazoneCombination therapy flag/status for metformin-rosiglitazone: "No", "Steady", "Up", "Down".metformin_pioglitazoneCombination therapy flag/status for metformin-pioglitazone: "No", "Steady", "Up", "Down".glimepiride_pioglitazoneCombination therapy flag/status for glimepiride-pioglitazone: "No", "Steady", "Up", "Down".changeIndicator of any change in diabetes medications during the encounter (e.g., "Ch" for changed vs. "No" for no change).diabetesmedIndicator that any diabetes medication was prescribed/administered during the encounter ("Yes"/"No").readmittedOutcome label for post-discharge return: "<30" (readmitted within 30 days), ">30" (after 30 days), or "NO" (no readmission).
+i. Dataset Data Preview
+
+   In Figure 1, Google Drive is mounted on Colab, the path of the file containing the diabetic data to be used in the games is checked, and the file is loaded into a Pandas table and common placeholders, such as "?," "NA," blanks and none, are treated, which assumes that text decoding will yield results on the first attempt; an error should be re-attempted in practice by setting an encoding to a more tolerant value, like escape=true. Once you have the data in memories, it will then clean the column names so that they appear the same every time by trimming, chopping to lower case, the appearance of non-letter/digit characters is changed to underscores, repeating underscores are merged and there is an occurrence of adjoining underscores that are emptied. To verify that all is well, it writes the size of the table in rows and columns, the names of the first ten column names as well as the first three rows to enable one to quickly look through the contents of the table.
+
+ 
+Fig. 1. Initial Data Preview of the Dataset 
+
+ii. Dataset Footprint & Schema Scan
+
+   In Figure 2, It prints the sizes (rows and columns) of the table, gives you a cursery glance at all the columns, how many completed values each column holds and their type, how much combined memory they required (including the memory used up by the text) and then displays the column names (no more than 50 in total as otherwise the output can be excessively long). All these lines would provide a rapid visualization of size, completeness, memory footprint, and column types, which can make a choice on what actions on cleaning and analysis to proceed to.
+
+
+Fig. 2. Code for Dataset Footprint & Schema Scan
+
+iii. Missing-Value Overview (Counts & Percentages)
+
+   In Figure 3, The code, taking missing cells of each column, converts these numbers to percentages divided by the total number of rows, ranks columns in a descending order of missing cells, and finally presents the size of the datatable, which is then followed by using a small table of the 15 worst offenders. It begins with storing the number of rows, creates a two-column summary of rows with missingcount and missingpct, sorts in descending percentages and provides a summary of all rows and columns so one can see the overall number and the overall number of rows and columns to give a clue on how to make cleaning choices.
+
+
+Fig. 3. Code for Missing-Value Overview
+
+iv. Quick Summary for Numeric Columns
+
+   In Figure 4, Its snippet goes through every column that contains numbers, finds out how many there are, articulates the first fifteen names, as a way of keeping the result efficiently readable, then constructs simple summary table of those numeric cols, containing basic statistics, such as the number of values present in them, the mean, the spread, the first and last numbers, and the median values; it inverts the table to ensure it is easily scanned, and shows the result to make a quick health check of the numeric data in those columns.
+
+
+Fig. 4. Code for Quick Summary
+
+
+v. Category Frequency Tables (Top-k + Percent)
+
+   In Figure 5, This data block is used to construct a small helper that given any column counts the frequency of each value (including the missing values) and transforms the counts into percentages of the column and provides a small table of the largest elements. There is then a short list of category names made that include: outcome, demographics, lab result flags and admission/discharge/source codes and the loop walks through it, finding the names are present and then the frequency table is printed to include the frequency of up to 20 values. The outcome is a patterned collection of snapshots, which are observeable dominant category, unusual category, and absent rates of the most significant categorical fields.
+
+
+Fig. 5. Code for Category Frequency
+
+
+vi. Duplicate Checks, ID Uniqueness, and Readmission Target Summary
+
+   In Figure 6, This code identifies number of rows that are the exact copies of one more row, and then verifies the presence of unique values in every key identifier (encounterid and patientnbr), which verifies clean keys. It then calculates the number of records that record the gender to be unknown/invalid, a minor quality check. Lastly, when the label is created, and there is the yes/no perspective on readmissions, which the label is greater than30 or less than30, then presents that small table that would be an expression of counts and percentages by the two categories. It provides a quick preview of duplicates, ID health, widespread problem of creating data in gender, and general target balance.
+
+
+
+Fig. 6. Code for Duplicate Checks
+
+C. Preprocessing
+
+III. MODEL DEVELOPMENT & TRAINING
+A. Logistic Regression
+B. Decision Tree
+C. Support Vector Machine
+D. K-Nearest Neighbor
+
+IV. RESULTS AND PREDICTION MODEL PERFORMACE
+A. Experimental Setup
+
+B. Performance Metrics
+C. Results Presentation
+D. Prediction Model Performance
+E. Discussion
+V. CONCLUSION
+REFERENCES 
+[1] S. Fan and D. Koski, "The health consequences of child marriage: A systematic review of the evidence," BMC Public Health, vol. 22, 2022. 
+[2] Q. Wodon, A. Male, A. Nayihouba, et al., Economic Impacts of Child Marriage: Global Synthesis Report. Washington, DC: World Bank/ICRW, 2017.
+[3] United Nations, "Sustainable Development Goal 17: Partnerships for the Goals," United Nations Sustainable Development Goals, 2015-present.
+[4] United Nations, "Goal 5: Achieve gender equality and empower all women and girls," UN SDGs portal, 2024. 
+[5] UNICEF, "Child marriage country profiles," Statistics and Monitoring, 2023. 
+[6] Republic of the Philippines, "Republic Act No. 11596: An Act Prohibiting the Practice of Child Marriage," 2021. 
+[7] Philippine Statistics Authority (PSA) and ICF, 2022 Philippine National Demographic and Health Survey (NDHS): Final Report, FR381, 2024. 
+[8] The DHS Program, "Age at First Marriage (V511)," Guide to DHS Statistics (web chapter), 2023. 
+[9] UNICEF, Child Marriage: Country Profile - Philippines, 2023. 
+[10] The DHS Program, Guide to DHS Statistics, DHS-7, 2020. 
+[11] World Bank Microdata Library, "Philippines-National Demographic and Health Survey 2022 (questionnaires and documentation)," 2023. 
+[12] A. Raj, N. Ghule, A. Ritter, et al., "Application of machine learning to understand child marriage in India," SSM - Population Health, 2020. 
+[13] S. Dietrich, "Economic development, weather shocks and child marriage in South Asia: A machine learning approach," J. Econ. Interact. Coord., 2022. 
+[14] A. B. Zemariam, H. S. Tolossa, and S. D. Fentie, "Employing supervised machine learning algorithms for prediction of anemia among youth girls in Ethiopia using DHS data," BMC Med. Inform. Decis. Mak., 2024. 
+[15] G. M. Setegn and B. E. Dejene, "Explainable AI models for predicting pregnancy termination in six East African countries," BMC Pregnancy Childbirth, 2024. 
+[16] D. N. Mamo, M. Girma, and T. Y. Tesfaye, "Machine learning to predict unintended pregnancy among reproductive-age women in Ethiopia," BMC Pregnancy Childbirth, 2024. 
+[17] I. Khan and S. Hossain, Trends, Inequalities, and Contextual Determinants of Child Marriage in Four Asian Countries: Bangladesh, India, Indonesia, and Nepal, DHS Analytical Studies No. 69, ICF, 2019.
+[18] B. Strack, J. P. DeShazo, C. Gennings, et al., "Impact of HbA1c measurement on hospital readmission rates: Analysis of 70,000 clinical database patient records," Biomed. Res. Int., vol. 2014, Art. ID 781670, 2014, doi: 10.1155/2014/781670. (Open-access: https://pmc.ncbi.nlm.nih.gov/articles/PMC3996476/
+[1] 
+
+XXX-X-XXXX-XXXX-X/XX/$XX.00 (c)20XX IEEE
+
