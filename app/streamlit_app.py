@@ -33,6 +33,7 @@ MODEL_PATH = ARTIFACTS_DIR / "model.joblib"
 PREPROCESS_PATH = ARTIFACTS_DIR / "preprocess.pkl"
 THRESHOLDS_PATH = ROOT / "config" / "thresholds.json"
 REGION_LABELS_PATH = ROOT / "config" / "region_labels.json"
+PARQUET_PATH = ROOT / "data" / "cohort.parquet"
 
 
 def load_thresholds() -> dict:
@@ -136,6 +137,30 @@ def extract_logistic_odds(model_obj) -> pd.DataFrame | None:
         return None
 
 
+@st.cache_data(show_spinner=False)
+def load_dataset(csv_path: Path, parquet_path: Path) -> pd.DataFrame:
+    use_columns = [
+        "v012",
+        "v511",
+        "v106",
+        "v190",
+        "v025",
+        "v024",
+        "v005",
+        "v021",
+    ]
+    if parquet_path.exists():
+        return pd.read_parquet(parquet_path)
+
+    df = pd.read_csv(csv_path, usecols=use_columns, low_memory=False)
+    try:
+        parquet_path.parent.mkdir(parents=True, exist_ok=True)
+        df.to_parquet(parquet_path, index=False)
+    except Exception:
+        pass
+    return df
+
+
 st.set_page_config(page_title="Child Marriage Risk (18–24)", layout="wide")
 
 st.markdown(
@@ -212,12 +237,11 @@ with st.sidebar:
     st.markdown("---")
 
 # Load data
-if not CSV_PATH.exists():
+try:
+    df = load_dataset(CSV_PATH, PARQUET_PATH)
+except FileNotFoundError:
     st.error(f"CSV not found at {CSV_PATH}")
     st.stop()
-
-try:
-    df = pd.read_csv(CSV_PATH, low_memory=False)
 except Exception as e:
     st.error(f"Failed to load dataset: {e}")
     st.stop()
